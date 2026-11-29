@@ -77,6 +77,9 @@ export default {
     for (const f of stored.flatMap(c => c?.features ?? [])) {
       const p = f.properties;
       if (!prefixes.some(c => p.Name.startsWith(c))) continue;
+      // trigger NOTAMs (Q-code ..TT, "TRIGGER NOTAM") only announce an AIP change: no area to draw (A2482/26, Frank 2026-11-29);
+      // left out here, not at fetch time, so already stored ones go too
+      if (/\/Q[A-Z]{2}TT\/|\bTRIGGER NOTAM\b/.test(p.Tekst)) continue;
       // the days of the schedule, worked out now so they always run from a day ago to three days ahead
       if (p.Schema) p.Vensters = windows(p.Schema, Date.parse(p.Van), p.Tot === 'PERM' ? NaN : Date.parse(p.Tot), at);
       features.set(`${p.Name} ${p.Designator}`, f);
@@ -189,9 +192,7 @@ async function notams(env, [latitude, longitude]) {
     // country-wide notices drawn as a circle over half the map (radius in NM), unless it is about airspace (QA/QR) and
     // names a TRA, TSA or EHD/R/P: the app draws those with their own shape (same pattern as designators() in notam-regels.js)
     const named = /^Q[AR]/.test(n?.selectionCode ?? '') && /\b(?:EH\s?)?(TRA|TSA)\s?\d+[A-Z]?\b|\bEH\s?[DRP]\s?\d+[A-Z]?\b/.test(text);
-    // trigger NOTAMs (Q-code ..TT, "TRIGGER NOTAM") only announce an AIP change: no area to draw (A2482/26, Frank 2026-11-29)
-    const trigger = /^Q..TT/.test(n?.selectionCode ?? '') || /^TRIGGER NOTAM\b/.test(text);
-    if (!category || trigger || n.type === 'C' || (+n.radius > 50 && !named) || !(start < day) || end < now) continue;
+    if (!category || n.type === 'C' || (+n.radius > 50 && !named) || !(start < day) || end < now) continue;
     const geometries = f.geometry?.type === 'GeometryCollection' ? f.geometry.geometries : [f.geometry].filter(Boolean);
     const areas = geometries.filter(g => ['Polygon', 'MultiPolygon'].includes(g.type));
     const point = geometries.find(g => g.type === 'Point');
