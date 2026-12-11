@@ -186,7 +186,7 @@
 import { fuaKey, designators, aboutAirspace, namedIn, frees, ownCircle, eHeight, textShapes } from './notam-regels.js?v=09-11-2026a'; // ?v: a cached older copy would lack new exports and stop the whole page; change it with notam-regels.js
 // disclaimer: shown at load until accepted for this code date; Weigeren (or Escape) leads to LVNL
 // code version: change it with every code change. Not document.lastModified, which also changes with each LVNL data commit
-const CODE_VERSION = '11-12-2026';
+const CODE_VERSION = '11-12-2026b';
 // drag the side panel's right edge to change its width (Frank 2026-10-30), remembered in this browser
 const grip = document.getElementById('grip'), setMenu = w => document.documentElement.style.setProperty('--menu', `${Math.min(Math.max(w, 220), 600)}px`);
 try { setMenu(+localStorage.getItem('vfr3d-menu') || 290); } catch {}
@@ -229,7 +229,7 @@ const LAYERS = [
   ['lier-zweefvliegen.geojson', 'Zweefvliegen', '#0ca678', false], // winch sites from ENR 5.5, files next to index.html
   ['lier-paragliden.geojson', 'Paragliden', '#a9e34b', false],
   ['tfz.geojson', 'TFZ', '#2b8a3e', false], // Transponder Free Zones, Regeling luchtverkeersdienstverlening bijlage 4 (Frank 2026-10-29), off by default
-  ['laagvliegen.geojson', 'Laagvliegen (militair)', '#c2255c', false], // military low flying areas (GLV, Bergse Maas, Lek), AIP ENR 5.2 par. 5.1 (Frank 2026-12-11), off by default
+  ['laagvliegen.geojson', 'Laagvliegen (militair)', '#c2255c', false], // military low flying areas (GLV, Bergse Maas, Lek; AIP ENR 5.2 par. 5.1) and routes 10/VO as 1 NM strips (ENR 3.3, no width published) (Frank 2026-12-11), off by default
   [17, 'Danger (D)', '#1c7ed6', true],
   [18, 'Restricted (R)', '#7048e8', true],
   [19, 'Prohibited (P)', '#1a1a1a', true],
