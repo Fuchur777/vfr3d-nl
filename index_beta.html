@@ -186,7 +186,7 @@
 import { fuaKey, designators, aboutAirspace, namedIn, frees, ownCircle, eHeight, textShapes } from './notam-regels.js?v=09-11-2026a'; // ?v: a cached older copy would lack new exports and stop the whole page; change it with notam-regels.js
 // disclaimer: shown at load until accepted for this code date; Weigeren (or Escape) leads to LVNL
 // code version: change it with every code change. Not document.lastModified, which also changes with each LVNL data commit
-const CODE_VERSION = '13-11-2026f';
+const CODE_VERSION = '11-12-2026';
 // drag the side panel's right edge to change its width (Frank 2026-10-30), remembered in this browser
 const grip = document.getElementById('grip'), setMenu = w => document.documentElement.style.setProperty('--menu', `${Math.min(Math.max(w, 220), 600)}px`);
 try { setMenu(+localStorage.getItem('vfr3d-menu') || 290); } catch {}
@@ -229,6 +229,7 @@ const LAYERS = [
   ['lier-zweefvliegen.geojson', 'Zweefvliegen', '#0ca678', false], // winch sites from ENR 5.5, files next to index.html
   ['lier-paragliden.geojson', 'Paragliden', '#a9e34b', false],
   ['tfz.geojson', 'TFZ', '#2b8a3e', false], // Transponder Free Zones, Regeling luchtverkeersdienstverlening bijlage 4 (Frank 2026-10-29), off by default
+  ['laagvliegen.geojson', 'Laagvliegen (militair)', '#c2255c', false], // military low flying areas (GLV, Bergse Maas, Lek), AIP ENR 5.2 par. 5.1 (Frank 2026-12-11), off by default
   [17, 'Danger (D)', '#1c7ed6', true],
   [18, 'Restricted (R)', '#7048e8', true],
   [19, 'Prohibited (P)', '#1a1a1a', true],
@@ -239,10 +240,10 @@ const CLASS_COLOURS = {};
 const SCHEMES = {
   icao: ['ICAO', { A: '#A32D2D', B: '#993C1D', C: '#185FA5', D: '#378ADD', E: '#534AB7', F: '#888780', G: '#3B6D11',
     'Danger (D)': '#f783ac', 'Restricted (R)': '#f3e5ab', 'Prohibited (P)': '#1a1a1a', ATZ: '#ae3ec9', 'TMZ/RTMZ': '#7048e8', RMZ: '#9775fa', TRA: '#f76707',
-    TSA: '#fab005', Parachutespringen: '#3bc9db', Zweefvliegen: '#0ca678', Paragliden: '#a9e34b', TFZ: '#2f9e44' }],
+    TSA: '#fab005', Parachutespringen: '#3bc9db', Zweefvliegen: '#0ca678', Paragliden: '#a9e34b', TFZ: '#2f9e44', 'Laagvliegen (militair)': '#c2255c' }],
   regenboog: ['Regenboog', { A: '#e03131', B: '#f76707', C: '#fcc419', D: '#2f9e44', E: '#74c0fc', F: '#868e96', G: '#adb5bd',
     'Danger (D)': '#1c7ed6', 'Restricted (R)': '#7048e8', 'Prohibited (P)': '#1a1a1a', ATZ: '#15aabf', 'TMZ/RTMZ': '#364fc7', RMZ: '#b197fc', TRA: '#f06595',
-    TSA: '#ae3ec9', Parachutespringen: '#8d5524', Zweefvliegen: '#0ca678', Paragliden: '#a9e34b', TFZ: '#2b8a3e' }],
+    TSA: '#ae3ec9', Parachutespringen: '#8d5524', Zweefvliegen: '#0ca678', Paragliden: '#a9e34b', TFZ: '#2b8a3e', 'Laagvliegen (militair)': '#e64980' }],
 };
 let colourChoice = {};
 try { colourChoice = JSON.parse(localStorage.getItem('vfr3d-kleuren')) ?? {}; } catch {}
@@ -650,7 +651,7 @@ const alt = (v, unit, ref) => ref === 'SFC' || ref === 'GND' && !v ? [1, 0] : un
   : [ref === 'GND' || ref === 'AGL' ? 1 : 2, Math.round(unit === 'M' ? v : v * 0.3048)];
 // CUB style per tree type (CUB class bits carry A–G), and for FUA by designator: TSA, D, R, else TRA
 const STYLES = { CTR: 0x01, TMA: 0x06, CTA: 0x09, ATZ: 0x87, 'TMZ/RTMZ': 0x0b, RMZ: 0x0d, TRA: 0x05, TSA: 0x8e, Parachutespringen: 0x8a,
-  Zweefvliegen: 0x0a, Paragliden: 0x8a, 'Danger (D)': 0x04, 'Restricted (R)': 0x02, 'Prohibited (P)': 0x03 };
+  Zweefvliegen: 0x0a, Paragliden: 0x8a, 'Danger (D)': 0x04, 'Restricted (R)': 0x02, 'Prohibited (P)': 0x03, 'Laagvliegen (militair)': 0x04 };
 const style = (a, n, cls) => a.soort === 'FUA' ? (/^..TSA/.test(n) ? 0x8e : /^..D/.test(n) ? 0x04 : /^..R/.test(n) ? 0x02 : 0x05)
   : a.soort ? 0x0f : (STYLES[a.key.split('|')[0]] ?? 0) | ' ABCDEFG'.indexOf(cls || ' ') << 4;
 // one CUB item per drawn volume
