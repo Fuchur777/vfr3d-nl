@@ -45,7 +45,7 @@ console.log(`Nieuwe AIRAC-editie. ${failed ? 'LVNL-lierpunten niet gelezen.' : `
 ${failed ? `LVNL niet bereikbaar (${failed}); lierlocaties handmatig in ENR 5.5 nakijken.` : lines.length ? lines.join('\n') : 'Geen verschillen gevonden.'}
 
 ## Handmatig in de eAIP nakijken
-- [ ] ENR 5.5: hoogtes en lierlocaties op vliegvelden (bij wijzigingen ENR 5.5 in de vfr3d-chat plakken)
+- [ ] ENR 5.5: hoogtes, lierlocaties op vliegvelden en modelvliegterreinen (UAS) (bij wijzigingen ENR 5.5 in de vfr3d-chat plakken)
 - [ ] ENR 5.2: militaire laagvlieggebieden (GLV) en laagvliegroutes gewijzigd? (bij wijzigingen ENR 5.2 in de vfr3d-chat plakken)
 - [ ] Lijst met geldige AIP SUP's: is SUP 03/2022 (tijdafhankelijke klasse TMA's) nog geldig en ongewijzigd?
 - [ ] Nieuwe ICAO-kaart 1:500.000 verschenen? (icao-nl.jpg)
